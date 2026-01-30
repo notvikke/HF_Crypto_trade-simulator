@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hft-execution-engine
+  labels:
+    app: hft-bot
+    component: execution
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: hft-bot
+      component: execution
+  template:
+    metadata:
+      labels:
+        app: hft-bot
+        component: execution
+    spec:
+      # --- INFRASTRUCTURE OPTIMIZATION ---
+      # 1. Host Network: Bypasses K8s CNI overlay.
+      # Benefit: Reduces network hop latency (approx 10-20ms savings).
+      # Risk: Pod uses Node's IP directly. Ensure Firewall is strict.
+      hostNetwork: true
+      
+      # Required for DNS resolution when using hostNetwork
+      dnsPolicy: ClusterFirstWithHostNet
+
+      containers:
+      - name: execution-engine
+        image: my-registry/execution-engine:latest
+        imagePullPolicy: Always
+        
+        # --- CPU PINNING & QOS ---
+        # 2. Guaranteed QoS Class
+        # Setting limits == requests ensures the Kubelet assigns exclusive CPUs
+        # (if Static CPU Manager policy is enabled on the Node).
+        # This prevents "Noisy Neighbor" throttling.
+        resources:
+          limits:
+            cpu: "2000m"  # 2 Full Cores dedicated
+            memory: "1Gi"
+          requests:
+            cpu: "2000m"
+            memory: "1Gi"
+            
+        env:
+        - name: RUST_LOG
+          value: "info"
+        - name: BINANCE_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: hft-secrets
+              key: api-key

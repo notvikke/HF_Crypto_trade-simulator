@@ -1,0 +1,11 @@
+server:
+  dev:
+    enabled: true
+  dataStorage:
+    enabled: false
+  service:
+    type: NodePort
+
+ui:
+  enabled: true
+  serviceType: NodePort

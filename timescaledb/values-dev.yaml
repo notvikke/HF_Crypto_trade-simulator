@@ -1,0 +1,23 @@
+# Lightweight configuration for Minikube
+image:
+  tag: latest-pg14
+
+# Disable backups for dev
+backup:
+  enabled: false
+
+# Minimal resources
+resources:
+  requests:
+    memory: 512Mi
+    cpu: 250m
+  limits:
+    memory: 1Gi
+    cpu: 500m
+
+# Persistence configuration removed for schema compliance
+
+
+# Service configuration
+service:
+  type: NodePort
